@@ -1,0 +1,35 @@
+git:
+  sshUsername: git
+  useSSHAgent: false
+  privateKeyFilePath: /home/allstars/byoh-lab/issue-168/home/.ssh/kubeaid-i168-push
+
+forkURLs:
+  kubeaid:
+    url: https://github.com/Obmondo/KubeAid.git
+    version: 40.0.0
+  kubeaidConfig:
+    url: git@github.com:sratslla/kubeaid-config-test.git
+    directory:
+
+cluster:
+  type: workload
+  name: i168
+  k8sVersion: v1.36.7
+  enableAuditLogging: false
+  apiServer:
+    extraArgs: {}
+    extraVolumes: []
+    files: []
+  security:
+    vulnerabilityScanning: true
+    runtimeDetection: false
+  argoCD:
+    deployKeys:
+      kubeaidConfig:
+        privateKeyFilePath: /home/allstars/byoh-lab/issue-168/home/.ssh/kubeaid-i168-argocd
+
+kubePrometheus:
+  version: v0.19.0
+
+cloud:
+  local: {}
