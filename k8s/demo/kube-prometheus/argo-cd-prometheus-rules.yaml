@@ -1,0 +1,35 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    prometheus: k8s
+  name: argo-cd
+  namespace: monitoring
+spec:
+  groups:
+  - name: argocd-sync-state
+    rules:
+    - alert: ArgoCdAppOutOfSync
+      annotations:
+        description: |
+          The following applications under project '{{ .Labels.project }}' are out of sync (status: {{ .Labels.sync_status }}):
+          {{- range query (printf "sum by (name, project) (argocd_app_info{project='%s', name!='root', sync_status='%s'})" .Labels.project .Labels.sync_status) }}
+          - {{ .Labels.name }}
+          {{- end }}
+        summary: ArgoCD Application is Out Of Sync.
+      expr: count by (project, sync_status) (sum by (name, job, dest_server, project, sync_status) (argocd_app_info{project="kubeaid",name!="root",sync_status!="Synced"}) >= 1)
+      for: 2h
+      labels:
+        severity: warning
+    - alert: ArgoCdAppUnhealthy
+      annotations:
+        description: |
+          The following applications under project '{{ .Labels.project }}' are not healthy (status: {{ .Labels.health_status }}):
+          {{- range query (printf "sum by (name, project) (argocd_app_info{project='%s', name!='secrets', health_status='%s'})" .Labels.project .Labels.health_status) }}
+          - {{ .Labels.name }}
+          {{- end }}
+        summary: ArgoCD Application is not healthy.
+      expr: count by (health_status,project) (sum by (name, job, dest_server, project, health_status) (argocd_app_info{project="kubeaid",name!="secrets",health_status!~"Healthy|Progressing"}) >= 1)
+      for: 2h
+      labels:
+        severity: warning
